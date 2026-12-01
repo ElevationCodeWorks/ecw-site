@@ -3,9 +3,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getPage } from '../../lib/pages.ts'
 import { getServices } from '../../lib/services.ts'
 import { asJsonLd, breadcrumbs } from '../../lib/schema.ts'
+import { contactForm, PRODUCTION_ORIGIN } from '../../site.config.ts'
 
 const { data } = await getPage('contact')
 const services = await getServices()
+
+/*
+ * Web3Forms redirects here after a submission. It must be absolute, and on
+ * the Free plan it must be on the domain the form was sent from, so it always
+ * names the production hostname (web3forms-contact design D3).
+ */
+const thanksUrl = new URL('/contact/thanks/', PRODUCTION_ORIGIN).href
 ---
 
 <BaseLayout
@@ -19,27 +27,20 @@ const services = await getServices()
   </div>
 
   {/*
-    Netlify Forms (design D11): detected in the built HTML at deploy time.
-    Works without JavaScript; the browser enforces the input rules.
+    Web3Forms (web3forms-contact design D1, D4, D5): a plain POST that emails
+    the owner, keeps a copy in the Web3Forms dashboard and redirects back to
+    the confirmation page. Works without JavaScript; the browser enforces the
+    input rules. Replies go to the `email` field. A checked `botcheck` box
+    marks a bot, and Web3Forms' own filter screens the rest.
   */}
-  <form
-    class="section form"
-    name="contact"
-    method="POST"
-    action="/contact/thanks/"
-    data-netlify="true"
-    netlify-honeypot="bot-field"
-  >
-    <input type="hidden" name="form-name" value="contact" />
-    <input
-      type="hidden"
-      name="subject"
-      data-remove-prefix
-      value="Website inquiry: Elevation Code Works"
-    />
+  <form class="section form" method="POST" action={contactForm.endpoint}>
+    <input type="hidden" name="access_key" value={contactForm.accessKey} />
+    <input type="hidden" name="subject" value={contactForm.subject} />
+    <input type="hidden" name="from_name" value={contactForm.fromName} />
+    <input type="hidden" name="redirect" value={thanksUrl} />
     <p hidden>
       <label>
-        Leave this field empty <input name="bot-field" />
+        Leave this box unchecked <input type="checkbox" name="botcheck" />
       </label>
     </p>
 

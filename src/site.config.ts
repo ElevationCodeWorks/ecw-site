@@ -27,6 +27,22 @@ export const founder = {
   // No `sameAs` profile links (owner decision 2026-11-12).
 } as const
 
+/**
+ * The Contact page's form posts to Web3Forms (web3forms-contact design D1, D2).
+ * The access key is public by design: it ships in the page's HTML, and it can
+ * only send the owner email. Rotate it in the Web3Forms dashboard if abused.
+ */
+export const contactForm = {
+  /** Where the form posts. */
+  endpoint: 'https://api.web3forms.com/submit',
+  /** The owner's Web3Forms form named `Contact`. */
+  accessKey: '7c97b834-58ff-4e47-af67-63c93c52cdeb',
+  /** Subject line of the notification email. */
+  subject: 'Website inquiry: Elevation Code Works',
+  /** Sender name on the notification email. */
+  fromName: 'Elevation Code Works website'
+} as const
+
 export const nav = [
   { label: 'Services', href: '/services/' },
   { label: 'Work', href: '/work/' },
