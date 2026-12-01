@@ -1,6 +1,6 @@
 # Elevation Code Works website
 
-The marketing site for Elevation Code Works, a Denver software engineering business for small businesses. It is a fully static [Astro](https://astro.build) site hosted on DigitalOcean App Platform. There is no server code: every page is prerendered HTML. The contact form doesn't deliver messages yet (see [Contact form](#contact-form)).
+The marketing site for Elevation Code Works, a Denver software engineering business for small businesses. It is a fully static [Astro](https://astro.build) site hosted on DigitalOcean App Platform. There is no server code: every page is prerendered HTML. The contact form posts to Web3Forms (see [Contact form](#contact-form)).
 
 Planning lives in [`openspec/`](openspec/). The current specs are in `openspec/specs/`. Finished changes, with their design records, are in `openspec/changes/archive/`.
 
@@ -32,7 +32,7 @@ npm install
 
 ```
 astro.config.mjs              Astro config: canonical origin, URL shape, sitemap, integrations
-src/site.config.ts            Site-wide settings (canonical origin, brand, contact details)
+src/site.config.ts            Site-wide settings (canonical origin, brand, contact form's Web3Forms settings)
 src/styles/tokens.css         Every color and font value, in both color schemes (design tokens)
 src/styles/base.css           Reset and element defaults, tokens only
 src/layouts/BaseLayout.astro  Page shell: head metadata, skip link, header, footer
@@ -134,6 +134,8 @@ dist/about/index.html:42  brand/banned-word  "elevate"  (Banned: elevate)
 | `seo/noindex-build`                                                                                     | A build without `SITE_ENV=production` marks every page `noindex, nofollow` and serves a disallow-all `robots.txt`; a production build does neither on indexable pages.                                                                                                                                                                                                                                                                                         |
 | `seo/social`                                                                                            | Every sitemap page has the Open Graph and Twitter tags, with `og:site_name` set to the brand name and a large-image card.                                                                                                                                                                                                                                                                                                                                      |
 | `seo/social-image`                                                                                      | Every sitemap page's `og:image` exists in `dist/`, belongs to that page alone, and is a PNG whose header says 1200x630.                                                                                                                                                                                                                                                                                                                                        |
+| `contact/form-wiring`                                                                                   | The Contact page has one form that posts (`POST`) to `https://api.web3forms.com/submit`, with a hidden non-empty `access_key`, a hidden `redirect` to the production `/contact/thanks/` URL, and a `botcheck` checkbox inside a `hidden` element (see [Contact form](#contact-form)).                                                                                                                                                                          |
+| `contact/no-netlify-forms`                                                                              | No Netlify Forms markup (`netlify`, `data-netlify`, `netlify-honeypot`, a `form-name` or `bot-field` field) on any page.                                                                                                                                                                                                                                                                                                                                       |
 
 ### Changing what is banned
 
@@ -396,8 +398,18 @@ If neither is present, the build fails. Matches are reported as `[redacted]` wit
 
 ## Contact form
 
-**Not working yet:** the form below still uses Netlify Forms, which doesn't exist on DigitalOcean, so messages sent through it are lost. A separate change moves it to Web3Forms. Until then the site has no working way to send a message.
+The form on `/contact/` is plain HTML that posts straight to [Web3Forms](https://web3forms.com), with no JavaScript and no server code of ours. Its settings are `contactForm` in `src/site.config.ts`. For each genuine submission, Web3Forms:
 
-The form on `/contact/` is plain HTML handled by Netlify Forms. Netlify detects it at deploy time ("form detection" must stay enabled), screens each submission with Akismet, and emails the owner's inbox for every submission it considers genuine. Replying to that email goes to the visitor.
+- emails the owner's inbox. The subject and sender name come from `contactForm`, and replying goes to the visitor's `email` field.
+- keeps a copy in the Web3Forms dashboard, under the form named `Contact`. Check there if a notification email seems to be missing. Web3Forms lists 30 days of history on the Free plan.
+- redirects the visitor to `https://elevationcode.works/contact/thanks/`.
 
-Submissions Akismet flags as spam send **no email**. Check **Netlify → Forms → contact → Spam submissions** now and then, and mark real inquiries as verified. If real inquiries are flagged often, switch to the function-based handler described in the design (D11).
+**Spam.** A hidden `botcheck` checkbox catches simple bots, and Web3Forms screens every submission on its servers. Blocked spam sends no email, and there is no spam folder to review. If spam gets through, forward the notification to support@web3forms.com and they block the sender. There is deliberately no captcha: it would need a script on the page and could challenge visitors (`contact-form` spec).
+
+**The redirect** must be an absolute `https://` URL, and on the Free plan it only works when the form was sent from the same domain. Submitting from a local preview may therefore not return to the site. Web3Forms tells where a submission came from by the browser's referrer, so don't set `Referrer-Policy: no-referrer` on the site.
+
+**Limits.** The Free plan accepts 250 submissions a month, then refuses new ones until the month resets. Usage is shown in the dashboard. Pro raises the limit. A refused submission, whether spam or over the limit, shows the visitor a Web3Forms page instead of ours.
+
+**The access key** is public by design. It is in the page's HTML and can only send the owner email. If it is abused, generate a new key for the `Contact` form in the dashboard and update `contactForm.accessKey`. Moving to Pro would also allow restricting the form to `elevationcode.works`.
+
+The site check's `contact/` rules fail the build if the form loses any of this wiring.

@@ -3,6 +3,7 @@ import { brandColorRules } from './brand-color.ts'
 import { brandCopyRules } from './brand-copy.ts'
 import { brandMarkupRules } from './brand-markup.ts'
 import { brandStyleRules } from './brand-style.ts'
+import { contactRules } from './contact.ts'
 import { identityRules } from './identity.ts'
 import { platformRules } from './platform.ts'
 import { seoRules } from './seo.ts'
@@ -15,5 +16,6 @@ export const rules: Rule[] = [
   ...brandColorRules,
   ...identityRules,
   ...platformRules,
-  ...seoRules
+  ...seoRules,
+  ...contactRules
 ]
