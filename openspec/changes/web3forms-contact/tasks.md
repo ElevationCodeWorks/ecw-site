@@ -36,15 +36,15 @@ The owner dropped the pre-merge test submissions on 2026-11-30 (design D8). Web3
 
 ## 5. Launch and live check
 
-- [ ] 5.1 Open a pull request against `main`. When the owner merges it, verify that the DigitalOcean deployment succeeds and that `curl -s https://elevationcode.works/contact/` shows the form posting to `https://api.web3forms.com/submit`
-- [ ] 5.2 The owner sends one test message (starting `TEST`) from `https://elevationcode.works/contact/`, in their own browser with JavaScript blocked for the site. Verify:
+- [x] 5.1 Open a pull request against `main`. When the owner merges it, verify that the DigitalOcean deployment succeeds and that `curl -s https://elevationcode.works/contact/` shows the form posting to `https://api.web3forms.com/submit`
+- [x] 5.2 The owner sends one test message (starting `TEST`) from `https://elevationcode.works/contact/`, in their own browser with JavaScript blocked for the site. Verify:
   - the browser lands on `https://elevationcode.works/contact/thanks/`
   - one email arrives with the configured subject and sender name and every field
   - replying addresses the test email
   - the Web3Forms `Contact` dashboard lists the submission
 
   If the browser shows Cloudflare's "Enable JavaScript and cookies to continue" or another Web3Forms page instead, record that and repeat with JavaScript on. Then pause the change and revisit design D1 with the owner, because "Works without JavaScript" doesn't hold. Record the outcome in `verification.md`
-- [ ] 5.3 The owner sends one trap test from the live page: in the browser's DevTools, remove `hidden` from the wrapper above "Name", tick the box, and send a message starting `TEST`. Verify that no email arrives, and record in `verification.md` what the browser showed and whether the dashboard lists it
+- [x] 5.3 The owner sends one trap test from the live page: in the browser's DevTools, remove `hidden` from the wrapper above "Name", tick the box, and send a message starting `TEST`. Verify that no email arrives, and record in `verification.md` what the browser showed and whether the dashboard lists it
 
 ## Workflow follow-up
 

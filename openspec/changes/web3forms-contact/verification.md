@@ -27,3 +27,23 @@ Nothing has been delivered yet. Both attempts below were stopped before they rea
 - **The automated browser is challenged by Cloudflare.** The test used Playwright with the local Chrome in headless mode (user agent `HeadlessChrome/158`) and JavaScript disabled, served `dist/` on `http://127.0.0.1:4410`, and submitted the form. The POST to `https://api.web3forms.com/submit` (Origin `http://127.0.0.1:4410`) returned **HTTP 403** from Cloudflare with the page "Enable JavaScript and cookies to continue": a bot challenge, which can't be passed with JavaScript off. The browser stayed on that page.
 - **Requests from outside a browser are refused on the Free plan.** A plain `curl` request returns Web3Forms' own **HTTP 403**: `{"success": false, "message": "This method is not allowed. Use our API in client side or contact support with server IP address (Pro plan is required)"}`. The `curl` steps planned in design D8 (the delivery fallback and the trap test) can't run on Free.
 - **Open question:** whether Cloudflare also challenges a real visitor's browser with JavaScript off, or only automation. Only a submission from a real browser can answer it.
+
+## 5.1 Merge and deploy (2026-12-01 02:05 UTC)
+
+- PR #17 was merged as `12e6572`. DigitalOcean deployment `55a7f52c` (cause: the push of `12e6572` to `main`) is `ACTIVE`, 5/5.
+- `curl -s https://elevationcode.works/contact/`: the form posts to `https://api.web3forms.com/submit`, with `access_key`, `redirect` set to `https://elevationcode.works/contact/thanks/`, and the `botcheck` trap. It has no `data-netlify` or `bot-field`, and the data-use sentence names Web3Forms.
+
+## 5.2 Live delivery test (owner, 2026-12-01 UTC, after the deploy)
+
+The owner sent a `TEST` message from `https://elevationcode.works/contact/` in their own browser, with JavaScript blocked for the site:
+
+- After Send, the browser landed on `https://elevationcode.works/contact/thanks/`. There was no Cloudflare challenge and no Web3Forms page. The challenge seen in 4.2 only affected the automated browser, so "Works without JavaScript" holds for real visitors.
+- One email arrived. Its subject was "Website inquiry: Elevation Code Works", and it carried name, email, business, service and message.
+- Replying addressed the email typed into the form.
+- The submission is listed under the `Contact` form in the Web3Forms dashboard.
+
+## 5.3 Live trap test (owner, 2026-12-01 UTC)
+
+The owner opened `https://elevationcode.works/contact/`, added the `checked` attribute to the hidden `botcheck` input in DevTools, and sent a `TEST trap` message. Web3Forms refused it and showed its own page: "Form submission failed! Honeypot Error. Botcheck field should be hidden and should not check." The submission failed, so nothing was delivered. As design D8 expects, a refused submission leaves the visitor on a Web3Forms page rather than the site's.
+
+When the trap box is unhidden, it looks like a long empty rectangle and shows no tick. The form's field styling (`appearance: none`, full width) also applies to it. Visitors never see it, because it sits inside a `hidden` wrapper. To run this test again, add `checked` in DevTools rather than clicking the box.
