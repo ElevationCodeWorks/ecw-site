@@ -31,7 +31,7 @@
 - [x] 4.1 Rewrite the README's Visual identity section for Front Range: both color tables and a Textures section
 - [x] 4.2 Verify: `npm test`, `npm run build`, `npm run fmt:check` and `openspec validate front-range --strict` pass; `npm run audit` passes (Lighthouse 100 for performance, accessibility and best practices on all 16 pages; axe finds no violations on 64 page, viewport and scheme combinations)
 - [x] 4.3 Run `npm run check:structure`. It reports the same differences on this branch as on `main`, all from the 2026-11-19 removal of the email address, which the archived baseline predates. This change adds none
-- [ ] 4.4 Owner reviews the look locally (`npm run build`, `npm run preview`), in light and dark, and edits or approves the closing section's wording
+- [x] 4.4 Owner reviews the look locally (`npm run build`, `npm run preview`), in light and dark, and edits or approves the closing section's wording. Closed out by the owner on 2026-11-30. The look has been live since the 2026-11-24 deploy, and Home's closing section keeps its current wording
 
 ## Workflow follow-up
 
