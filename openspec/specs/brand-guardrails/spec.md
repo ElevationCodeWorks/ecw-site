@@ -107,6 +107,14 @@ Color tokens in either color scheme, and the colors in icon and symbol files, SH
 - **WHEN** a generated icon or the logo symbol's source contains a banned color
 - **THEN** the check fails and names the file
 
+#### Scenario: Sandstone red is not orange
+- **WHEN** a palette token is the Red Rocks red or the Flatiron red, in either scheme
+- **THEN** the orange category and the reference comparison do not flag it
+
+#### Scenario: A red drifts toward terracotta
+- **WHEN** a red token is changed to a color inside the orange category, or within the configured threshold of a reference rust or clay
+- **THEN** the check fails on that token
+
 ### Requirement: Banned visual effects
 Styles SHALL NOT use:
 - Gradient-filled text
